@@ -12,6 +12,9 @@ import retrofit2.http.Path;
 import java.util.List;
 
 public interface ApiService {
+    @GET("user/{userId}/badges/")
+    Call<List<Badge>> getBadges(@Path("userId") String userId);
+
     @POST("users")
     Call<User> register(@Body User user);
 

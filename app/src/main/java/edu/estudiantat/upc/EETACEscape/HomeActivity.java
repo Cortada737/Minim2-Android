@@ -57,13 +57,15 @@ public class HomeActivity extends AppCompatActivity {
         adapter = new ListAdapter();
         recycler.setAdapter(adapter);
         actions = new View[]{findViewById(R.id.buttonListShop), findViewById(R.id.buttonInventory),
-                findViewById(R.id.buttonLevels), findViewById(R.id.buttonRanking), findViewById(R.id.buttonNewGame), findViewById(R.id.buttonHistory)};
+                findViewById(R.id.buttonLevels), findViewById(R.id.buttonRanking), findViewById(R.id.buttonNewGame), findViewById(R.id.buttonHistory),
+                findViewById(R.id.buttonBadges)};
         actions[0].setOnClickListener(v -> listShop());
         actions[1].setOnClickListener(v -> showInventory());
         actions[2].setOnClickListener(v -> showLevels());
         actions[3].setOnClickListener(v -> showRanking());
         actions[4].setOnClickListener(v -> newGame());
         actions[5].setOnClickListener(v -> showHistory());
+        actions[6].setOnClickListener(v -> showBadges());
         findViewById(R.id.buttonLogout).setOnClickListener(v -> logout());
         validateSession();
     }
@@ -184,6 +186,17 @@ public class HomeActivity extends AppCompatActivity {
             display(rows);
         });
     }
+    private void showBadges() {
+        openList("Les meves insígnies");
+        enqueue(api.getBadges(userId), "Insígnies", badges -> {
+            List<ListAdapter.Row> rows = new ArrayList<>();
+            for (Badge badge : badges) {
+                rows.add(new ListAdapter.Row(badge.getName(), "", "", null, badge.getAvatar(), ""));
+            }
+            display(rows);
+        });
+    }
+
     private void showHistory() {
         openList("Les meves partides");
         enqueue(api.getUserGames(userId), "Partides", games -> {

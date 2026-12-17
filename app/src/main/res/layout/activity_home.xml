@@ -25,18 +25,30 @@
       android:layout_marginStart="12dp"
       android:text="EETAC ESCAPE" />
   </LinearLayout>
-  <TextView
-    android:id="@+id/textUser"
+  <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="20dp"
     android:layout_marginVertical="8dp"
     android:background="@drawable/escape_panel"
-    android:padding="18dp"
-    android:fontFamily="sans-serif-medium"
-    android:textSize="16sp"
-    android:lineSpacingExtra="4dp"
-    android:textColor="#EAF3FF" />
+    android:gravity="center_vertical"
+    android:padding="12dp">
+    <TextView
+      android:id="@+id/textUser"
+      android:layout_width="0dp"
+      android:layout_weight="1"
+      android:layout_height="wrap_content"
+      android:fontFamily="sans-serif-medium"
+      android:textSize="16sp"
+      android:lineSpacingExtra="4dp"
+      android:textColor="#EAF3FF" />
+    <com.google.android.material.button.MaterialButton
+      android:id="@+id/buttonBadges"
+      style="@style/EscapeNav"
+      android:layout_width="wrap_content"
+      android:layout_height="48dp"
+      android:text="Insígnies" />
+  </LinearLayout>
   <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="wrap_content"

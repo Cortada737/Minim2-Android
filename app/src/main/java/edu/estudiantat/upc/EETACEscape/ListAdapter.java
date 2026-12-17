@@ -1,5 +1,13 @@
 package edu.estudiantat.upc.EETACEscape;
 
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import java.io.IOException;
+import okhttp3.Call;
+import okhttp3.Callback;
+import okhttp3.OkHttpClient;
+import okhttp3.Request;
+import okhttp3.Response;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -29,6 +37,8 @@ public class ListAdapter extends RecyclerView.Adapter<ListAdapter.Holder> {
             this.click = click;
         }
     }
+    private static final OkHttpClient images = new OkHttpClient();
+
     private final List<Row> rows = new ArrayList<>();
     private boolean enabled = true;
     public void setRows(List<Row> values) {
@@ -46,7 +56,12 @@ public class ListAdapter extends RecyclerView.Adapter<ListAdapter.Holder> {
     @Override public void onBindViewHolder(Holder holder, int position) {
         Row row = rows.get(position);
         holder.title.setText(row.title);
-        holder.image.setImageResource(artworkFor(row.artwork));
+        holder.cancelImage();
+        if (row.artwork.startsWith("http://") || row.artwork.startsWith("https://")) {
+            holder.loadImage(row.artwork);
+        } else {
+            holder.image.setImageResource(artworkFor(row.artwork));
+        }
         holder.image.setVisibility(row.badge.isEmpty() ? View.VISIBLE : View.GONE);
         holder.badge.setVisibility(row.badge.isEmpty() ? View.GONE : View.VISIBLE);
         holder.badge.setText(row.badge);
@@ -65,7 +80,38 @@ public class ListAdapter extends RecyclerView.Adapter<ListAdapter.Holder> {
         if (value.contains("PISTA") || value.contains("PISTE")) return R.drawable.art_pista;
         return R.drawable.art_fragment;
     }
+    @Override public void onViewRecycled(Holder holder) {
+        holder.cancelImage();
+        super.onViewRecycled(holder);
+    }
+
     static class Holder extends RecyclerView.ViewHolder {
+        private Call download;
+
+        void cancelImage() {
+            if (download != null) download.cancel();
+            download = null;
+        }
+
+        void loadImage(String url) {
+            image.setImageResource(R.drawable.escape_mark);
+            download = images.newCall(new Request.Builder().url(url).build());
+            download.enqueue(new Callback() {
+                @Override public void onFailure(Call call, IOException e) {
+                    // Conservem la icona local si falla la xarxa.
+                }
+                @Override public void onResponse(Call call, Response response) {
+                    try (Response result = response) {
+                        if (!result.isSuccessful() || result.body() == null) return;
+                        Bitmap bitmap = BitmapFactory.decodeStream(result.body().byteStream());
+                        image.post(() -> {
+                            if (download == call && bitmap != null) image.setImageBitmap(bitmap);
+                        });
+                    }
+                }
+            });
+        }
+
         final TextView title, detail, badge;
         final ImageView image;
         final Button action;
